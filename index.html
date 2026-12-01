@@ -113,13 +113,15 @@
     </script>
 </head>
 <body class="flex flex-col items-center py-6 px-4 relative overflow-x-hidden">
-    <!-- ไฟล์เพลงพื้นหลัง (รองรับทั้ง ./bg.mp3 และ bg.mp3) -->
+    <!-- ไฟล์เพลงพื้นหลัง -->
     <audio id="bg-music" preload="auto" loop playsinline>
-        <source src="./bg.mp3" type="audio/mpeg">
-        <source src="bg.mp3" type="audio/mpeg">
+        <source src="bg.mp3">
+        <source src="./bg.mp3">
+        <source src="BG.mp3">
+        <source src="bg.mp3.mp3">
     </audio>
 
-    <!-- หน้า Pop-up ยินดีต้อนรับ (กดปุ่มเพื่อเริ่มเล่นเพลง bg.mp3 อัตโนมัติ) -->
+    <!-- หน้า Pop-up ยินดีต้อนรับ -->
     <div id="welcome-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-chocolate/25 backdrop-blur-md transition-opacity duration-300">
         <div class="glass-card rounded-[36px] p-6 max-w-[340px] w-full text-center relative shadow-2xl border-2 border-white">
             <svg class="absolute -top-3 -left-2 w-8 h-8 text-chocolate anim-float-1 drop-shadow-sm" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
@@ -364,10 +366,9 @@
 
         function playBgMusic() {
             if (!bgAudio) return;
-            bgAudio.volume = 0.7;
-            if (bgAudio.readyState === 0) {
-                bgAudio.load();
-            }
+            bgAudio.muted = false;
+            bgAudio.volume = 0.8;
+
             const playPromise = bgAudio.play();
             if (playPromise !== undefined) {
                 playPromise.then(() => {
@@ -375,6 +376,7 @@
                 }).catch(err => {
                     console.error('ไม่สามารถเล่นเพลงได้:', err);
                     updateSpeakerIcon(false);
+                    showToast('ไม่พบไฟล์ bg.mp3 หรือเบราว์เซอร์ไม่รองรับไฟล์นี้');
                 });
             }
         }
