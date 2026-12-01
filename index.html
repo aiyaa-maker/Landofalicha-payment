@@ -113,8 +113,39 @@
     </script>
 </head>
 <body class="flex flex-col items-center py-6 px-4 relative overflow-x-hidden">
-    <!-- ไฟล์เพลงพื้นหลัง -->
-    <audio id="bg-music" src="bg.mp3" loop></audio>
+    <!-- ไฟล์เพลงพื้นหลัง (รองรับทั้ง ./bg.mp3 และ bg.mp3) -->
+    <audio id="bg-music" preload="auto" loop playsinline>
+        <source src="./bg.mp3" type="audio/mpeg">
+        <source src="bg.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- หน้า Pop-up ยินดีต้อนรับ (กดปุ่มเพื่อเริ่มเล่นเพลง bg.mp3 อัตโนมัติ) -->
+    <div id="welcome-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-chocolate/25 backdrop-blur-md transition-opacity duration-300">
+        <div class="glass-card rounded-[36px] p-6 max-w-[340px] w-full text-center relative shadow-2xl border-2 border-white">
+            <svg class="absolute -top-3 -left-2 w-8 h-8 text-chocolate anim-float-1 drop-shadow-sm" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            <svg class="absolute -bottom-3 -right-2 w-8 h-8 text-butterYellow anim-float-2 drop-shadow-sm" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+
+            <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-gradient-to-br from-candyPink to-butterYellow flex items-center justify-center shadow-inner border-2 border-white">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8 text-chocolate anim-pulse">
+                    <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+                </svg>
+            </div>
+
+            <h2 class="text-xl font-bold text-chocolate font-mali mb-1">
+                ยินดีต้อนรับสู่ Land of alicha
+            </h2>
+            <p class="text-xs text-chocolate/85 font-mali leading-relaxed mb-5">
+                ตรวจสอบชื่อบัญชีและโน้ตสลิปให้เรียบร้อยก่อนโอนนะค้าบ
+            </p>
+
+            <button onclick="enterSiteWithMusic()" class="w-full py-3 px-6 rounded-full bg-gradient-to-r from-candyPink via-butterYellow to-pastelBlue text-chocolate font-bold text-sm shadow-md border-2 border-white hover:opacity-95 active:scale-95 transition-all flex items-center justify-center gap-2 font-mali">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" class="w-4 h-4">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m9 9 10.5-3m0 6.553v3.75a2.25 2.25 0 0 1-1.632 2.163l-1.32.377a1.803 1.803 0 1 1-.99-3.467l2.31-.66a2.25 2.25 0 0 0 1.632-2.163Zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 0 1-1.632 2.163l-1.32.377a1.803 1.803 0 0 1-.99-3.467l2.31-.66A2.25 2.25 0 0 0 9 15.553Z" />
+                </svg>
+                เข้าสู่หน้าชำระเงิน
+            </button>
+        </div>
+    </div>
 
     <!-- ปุ่มเปิด-ปิดเสียงเพลงมุมล่างซ้าย -->
     <button id="music-toggle-btn" onclick="toggleMusic()" aria-label="เปิดปิดเสียงเพลง" class="fixed bottom-4 left-4 z-50 bg-white/90 backdrop-blur-md text-chocolate p-3 rounded-full shadow-md border border-candyPink hover:scale-105 active:scale-95 transition-all flex items-center justify-center">
@@ -317,22 +348,55 @@
     </div>
 
     <script>
-        function toggleMusic() {
-            const audio = document.getElementById('bg-music');
-            const iconOff = document.getElementById('icon-sound-off');
-            const iconOn = document.getElementById('icon-sound-on');
+        const bgAudio = document.getElementById('bg-music');
+        const iconOff = document.getElementById('icon-sound-off');
+        const iconOn = document.getElementById('icon-sound-on');
 
-            if (audio.paused) {
-                audio.play().then(() => {
-                    iconOff.classList.add('hidden');
-                    iconOn.classList.remove('hidden');
-                }).catch(err => {
-                    console.error('ไม่สามารถเล่นเพลงได้:', err);
-                });
+        function updateSpeakerIcon(isPlaying) {
+            if (isPlaying) {
+                iconOff.classList.add('hidden');
+                iconOn.classList.remove('hidden');
             } else {
-                audio.pause();
                 iconOn.classList.add('hidden');
                 iconOff.classList.remove('hidden');
+            }
+        }
+
+        function playBgMusic() {
+            if (!bgAudio) return;
+            bgAudio.volume = 0.7;
+            if (bgAudio.readyState === 0) {
+                bgAudio.load();
+            }
+            const playPromise = bgAudio.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    updateSpeakerIcon(true);
+                }).catch(err => {
+                    console.error('ไม่สามารถเล่นเพลงได้:', err);
+                    updateSpeakerIcon(false);
+                });
+            }
+        }
+
+        function enterSiteWithMusic() {
+            const modal = document.getElementById('welcome-modal');
+            playBgMusic();
+            if (modal) {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    modal.style.display = 'none';
+                }, 300);
+            }
+        }
+
+        function toggleMusic() {
+            if (!bgAudio) return;
+            if (bgAudio.paused) {
+                playBgMusic();
+            } else {
+                bgAudio.pause();
+                updateSpeakerIcon(false);
             }
         }
 
